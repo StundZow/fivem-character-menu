@@ -1,0 +1,80 @@
+<div align="center">
+
+# 🧍 Character Menu
+
+Une galerie visuelle pour changer de personnage sur ton serveur **FiveM** — une grande image par ped, classée par catégorie, sans jamais avoir à retenir un seul nom technique.
+
+<img src="screenshots/01_main.png" width="720" alt="Galerie principale du menu">
+
+</div>
+
+## Ce que ça fait
+
+`/skin` (ou `skin` en console F8) ouvre une galerie de **860 personnages** du jeu, chacun affiché en grande image, classés par catégorie sur la droite (Hommes, Femmes, Animaux, Police, Militaires, Gangs, Métiers, Histoire...). Un clic sur une image applique le personnage instantanément et referme le menu.
+
+## Pourquoi pas juste taper le nom du ped à la main ?
+
+Parce que personne ne connaît `a_m_y_vinewood_02` par cœur, et qu'il faut aujourd'hui aller chercher sur un site externe, copier le nom, revenir en jeu, taper une commande — en espérant ne pas avoir fait de faute de frappe. Ici c'est une image sur laquelle on clique : ce qu'on voit est ce qu'on obtient.
+
+## Fonctionnalités
+
+- 🖼️ **Une grande image par personnage** — les noms techniques restent affichés en petit et en gris, juste pour s'y retrouver
+- 🗂️ **15 catégories** classées sur la droite (Hommes, Femmes, Animaux, Police, Militaires, Multijoueur, Gangs, Métiers, Histoire, Cinématiques...), plus une catégorie **Tout** par défaut
+- ⭐ **Favoris** — une étoile sur chaque personnage pour le retrouver instantanément, sans re-fouiller les catégories
+- 🔍 **Recherche** par nom technique, dans la catégorie ou les favoris affichés
+- ↺ **Réinitialisation en un clic** vers Franklin (`player_one`), le skin de base
+- ⌨️ Accessible via `/skin` dans le chat, `skin` en console F8, ou une touche remappable (`F6` par défaut)
+
+<div align="center">
+<img src="screenshots/02_police.png" width="420" alt="Catégorie Police">
+&nbsp;&nbsp;
+<img src="screenshots/03_favoris.png" width="420" alt="Vue Favoris">
+</div>
+
+## Installation
+
+1. Copier le dossier `character_menu` dans le dossier `resources` de ton serveur.
+2. Ajouter dans `server.cfg` :
+   ```
+   ensure character_menu
+   ```
+3. *(Optionnel)* Restreindre l'ouverture du menu aux admins via une permission ACE — voir [Configuration](#configuration-configlua) ci-dessous.
+
+## Utilisation
+
+- En jeu, ouvrir la console (F8) et taper `skin`, taper `/skin` dans le chat, **ou** appuyer sur `F6`.
+- Cliquer sur une image applique immédiatement ce personnage et referme le menu.
+- La liste à droite filtre la galerie par catégorie ; l'étoile en haut à gauche de la recherche affiche uniquement tes favoris.
+- Le bouton **Réinitialiser (Franklin)** en bas remet le personnage de base.
+- `ESC` ou le bouton ✕ ferme le menu.
+
+## Configuration (`config.lua`)
+
+| Option | Description |
+|---|---|
+| `Config.Command` | Nom de la commande console/chat (`skin` par défaut) |
+| `Config.MenuKey` | Touche par défaut pour ouvrir le menu (`F6`, remappable en jeu) |
+| `Config.AcePermission` | Permission ACE requise pour ouvrir le menu (`false` = tout le monde autorisé) |
+| `Config.DefaultModel` | Ped réappliqué par le bouton "Réinitialiser" (`player_one` = Franklin) |
+
+Exemple pour restreindre le menu aux admins :
+
+```lua
+Config.AcePermission = 'skinmenu.use'
+```
+```
+# server.cfg
+add_ace group.admin skinmenu.use allow
+add_principal identifier.license:VOTRE_LICENSE group.admin
+```
+
+## Comment ça marche
+
+- La liste des personnages (`html/peds.js`) reprend tous les peds officiels du jeu listés sur la [documentation FiveM](https://docs.fivem.net/docs/game-references/ped-models/), classés par catégorie, plus deux catégories **Police** et **Militaires** compilées à partir des tenues correspondantes.
+- Les images de la galerie sont chargées depuis le CDN officiel de la documentation FiveM (`docs-backend.fivem.net`) : le poste du joueur doit donc avoir accès à Internet pour que les images s'affichent (le nom du personnage reste visible même si l'image ne charge pas).
+- Le changement de personnage se fait côté client (`RequestModel` + `SetPlayerModel` + `SetPedDefaultComponentVariation`), sans sauvegarde serveur : le personnage revient à son défaut habituel après reconnexion.
+- Les favoris sont stockés dans le `localStorage` du navigateur NUI, propre à chaque joueur sur sa machine.
+
+## Licence
+
+Ressource libre d'utilisation et de modification pour ton serveur FiveM. Les images de personnages proviennent du CDN officiel de la documentation FiveM et restent la propriété de Rockstar Games / Cfx.re.

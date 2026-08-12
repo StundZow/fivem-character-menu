@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Character Menu</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="hidden">
+    <div class="panel">
+      <div class="panel-header">
+        <h1>Sélection de personnage</h1>
+        <button id="closeBtn" class="close-btn" title="Fermer (ESC)">✕</button>
+      </div>
+
+      <div class="toolbar">
+        <button id="favoritesBtn" class="favorites-btn" title="Mes favoris">★</button>
+        <input id="search" type="text" placeholder="Rechercher..." autocomplete="off">
+        <span id="categoryTitle" class="category-title"></span>
+        <span id="resultCount" class="result-count"></span>
+      </div>
+
+      <div class="body">
+        <div class="gallery-wrap">
+          <div id="gallery" class="gallery"></div>
+        </div>
+
+        <div class="sidebar">
+          <div id="categoryList" class="category-list"></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button id="resetBtn" class="reset-btn">
+          <span class="reset-icon">↺</span>
+          Réinitialiser (Franklin)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="peds.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
