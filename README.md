@@ -4,6 +4,8 @@
 
 Une galerie visuelle pour changer de personnage sur ton serveur **FiveM** — une grande image par ped, classée par catégorie, sans jamais avoir à retenir un seul nom technique.
 
+[**⬇ Télécharger le plugin**](https://github.com/StundZow/fivem-character-menu/releases/latest/download/character_menu.zip) · [Releases](https://github.com/StundZow/fivem-character-menu/releases)
+
 <img src="screenshots/01_main.png" width="720" alt="Galerie principale du menu">
 
 </div>
@@ -23,7 +25,7 @@ Parce que personne ne connaît `a_m_y_vinewood_02` par cœur, et qu'il faut aujo
 - ⭐ **Favoris** — une étoile sur chaque personnage pour le retrouver instantanément, sans re-fouiller les catégories
 - 🔍 **Recherche** par nom technique, dans la catégorie ou les favoris affichés
 - ↺ **Réinitialisation en un clic** vers Franklin (`player_one`), le skin de base
-- ⌨️ Accessible via `/skin` dans le chat, `skin` en console F8, ou une touche remappable (`F6` par défaut)
+- ⌨️ Touche rapide **F6** pour ouvrir le menu (en plus de `/skin` dans le chat et `skin` en console F8), remappable en jeu
 
 <div align="center">
 <img src="screenshots/02_police.png" width="420" alt="Catégorie Police">
