@@ -12,7 +12,7 @@ Une galerie visuelle pour changer de personnage sur ton serveur **FiveM** — un
 
 ## Ce que ça fait
 
-`/skin` (ou `skin` en console F8) ouvre une galerie de **860 personnages** du jeu, chacun affiché en grande image, classés par catégorie sur la droite (Hommes, Femmes, Animaux, Police, Militaires, Gangs, Métiers, Histoire...). Un clic sur une image applique le personnage instantanément et referme le menu.
+Avec la touche F6 ou la commande `/skin` (ou `skin` en console F8) ouvre une galerie de **860 personnages** du jeu, chacun affiché en grande image, classés par catégorie sur la droite (Hommes, Femmes, Animaux, Police, Militaires, Gangs, Métiers, Histoire...). Un clic sur une image applique le personnage instantanément et referme le menu.
 
 ## Pourquoi pas juste taper le nom du ped à la main ?
 
