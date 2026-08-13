@@ -11,6 +11,7 @@ shared_scripts {
 }
 
 client_scripts {
+    'client/hair_decorations.lua',
     'client/main.lua'
 }
 

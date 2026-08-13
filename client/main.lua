@@ -1,11 +1,56 @@
 local menuOpen = false
 local applying = false
 
+local FREEMODE_MALE_HASH = GetHashKey('mp_m_freemode_01')
+local FREEMODE_FEMALE_HASH = GetHashKey('mp_f_freemode_01')
+
 local COMPONENT_IDS = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }
 local PROP_IDS = { 0, 1, 2, 6, 7 }
+local HAIR_COMPONENT_ID = 2
+
+-- Index de l'overlay -> type de palette a utiliser pour sa couleur
+-- (1 = palette cheveux/pilosite, 2 = palette maquillage). Meme convention
+-- que la ressource fivem-appearance.
+local OVERLAY_COLOR_TYPES = {
+    [0] = 1, -- blemishes
+    [1] = 1, -- barbe
+    [2] = 1, -- sourcils
+    [3] = 1, -- vieillissement
+    [4] = 2, -- maquillage
+    [5] = 2, -- blush
+    [6] = 1, -- teint
+    [7] = 1, -- dommages du soleil
+    [8] = 2, -- rouge a levres
+    [9] = 1, -- grains de beaute/taches de rousseur
+    [10] = 1, -- poils torse
+    [11] = 1  -- marques corporelles
+}
+
+local function IsFreemodeModel(modelHash)
+    return modelHash == FREEMODE_MALE_HASH or modelHash == FREEMODE_FEMALE_HASH
+end
+
+-- Initialisation obligatoire du blend de tete des peds multijoueur : sans cet
+-- appel, la tete peut s'afficher noire/corrompue apres un changement de modele.
+local function InitFreemodeHead(ped)
+    SetPedHeadBlendData(ped, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, false)
+end
+
+local function GetHairDecoration(modelHash, hairStyle)
+    local set
+    if modelHash == FREEMODE_MALE_HASH then
+        set = HairDecorations.male
+    elseif modelHash == FREEMODE_FEMALE_HASH then
+        set = HairDecorations.female
+    else
+        return nil
+    end
+    return set[hairStyle]
+end
 
 local function CaptureAppearance()
     local ped = PlayerPedId()
+    local modelHash = GetEntityModel(ped)
 
     local components = {}
     for _, id in ipairs(COMPONENT_IDS) do
@@ -26,10 +71,27 @@ local function CaptureAppearance()
         }
     end
 
+    local overlays = {}
+    if IsFreemodeModel(modelHash) then
+        for i = 0, 11 do
+            local _, value, _, firstColor, _, opacity = GetPedHeadOverlayData(ped, i)
+            overlays[#overlays + 1] = {
+                id = i,
+                value = value or 255,
+                color = firstColor or 0,
+                opacity = opacity or 1.0
+            }
+        end
+    end
+
     return {
-        model = GetEntityModel(ped),
+        model = modelHash,
         components = components,
-        props = props
+        props = props,
+        overlays = overlays,
+        hairColor = GetPedHairColor(ped),
+        hairHighlight = GetPedHairHighlightColor(ped),
+        eyeColor = GetPedEyeColor(ped)
     }
 end
 
@@ -57,9 +119,19 @@ local function ApplySnapshot(snapshot)
     RequestCollisionAtCoord(coords.x, coords.y, coords.z)
 
     local ped = PlayerPedId()
+    local isFreemode = IsFreemodeModel(modelHash)
+
+    if isFreemode then
+        InitFreemodeHead(ped)
+    end
+
+    local hairDrawable = nil
 
     for _, c in ipairs(snapshot.components or {}) do
         SetPedComponentVariation(ped, c.id, c.drawable, c.texture, c.palette or 0)
+        if c.id == HAIR_COMPONENT_ID then
+            hairDrawable = c.drawable
+        end
     end
 
     for _, p in ipairs(snapshot.props or {}) do
@@ -67,6 +139,34 @@ local function ApplySnapshot(snapshot)
             SetPedPropIndex(ped, p.id, p.index, p.texture or 0, true)
         else
             ClearPedProp(ped, p.id)
+        end
+    end
+
+    if isFreemode then
+        for _, o in ipairs(snapshot.overlays or {}) do
+            if o.value ~= nil and o.value ~= 255 then
+                SetPedHeadOverlay(ped, o.id, o.value, o.opacity or 1.0)
+                SetPedHeadOverlayColor(ped, o.id, OVERLAY_COLOR_TYPES[o.id] or 1, o.color or 0, o.color or 0)
+            else
+                SetPedHeadOverlay(ped, o.id, 255, 0.0)
+            end
+        end
+
+        if snapshot.hairColor ~= nil then
+            SetPedHairColor(ped, snapshot.hairColor, snapshot.hairHighlight or snapshot.hairColor)
+        end
+
+        if snapshot.eyeColor ~= nil then
+            SetPedEyeColor(ped, snapshot.eyeColor)
+        end
+
+        ClearPedDecorations(ped)
+
+        if hairDrawable then
+            local decoration = GetHairDecoration(modelHash, hairDrawable)
+            if decoration then
+                AddPedDecorationFromHashes(ped, GetHashKey(decoration[1]), GetHashKey(decoration[2]))
+            end
         end
     end
 
@@ -98,7 +198,14 @@ local function ApplyModel(modelName)
 
     SetPlayerModel(PlayerId(), modelHash)
     RequestCollisionAtCoord(coords.x, coords.y, coords.z)
-    SetPedDefaultComponentVariation(PlayerPedId())
+
+    ped = PlayerPedId()
+
+    if IsFreemodeModel(modelHash) then
+        InitFreemodeHead(ped)
+    end
+
+    SetPedDefaultComponentVariation(ped)
     SetModelAsNoLongerNeeded(modelHash)
 
     return true
