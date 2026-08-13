@@ -10,6 +10,14 @@ Une galerie visuelle pour changer de personnage sur ton serveur **FiveM** — un
 
 </div>
 
+## Nouveautés (v1.1.0)
+
+- ⬇️ Sauvegarde de tenue (ped ou personnage MP entièrement personnalisé) avec un nom au choix
+- 🎨 Icône personnalisable (35 emojis) pour chaque tenue sauvegardée
+- 🗂️ Catégorie **Tout** par défaut à l'ouverture du menu
+- 🐛 Correction de la couleur des cheveux/yeux/maquillage sur les tenues MP sauvegardées
+- ⚡ Le menu se referme automatiquement après avoir cliqué sur un personnage
+
 ## Ce que ça fait
 
 `/skin` (ou `skin` en console F8) ouvre une galerie de **860 personnages** du jeu, chacun affiché en grande image, classés par catégorie sur la droite (Hommes, Femmes, Animaux, Police, Militaires, Gangs, Métiers, Histoire...). Un clic sur une image applique le personnage instantanément et referme le menu.
