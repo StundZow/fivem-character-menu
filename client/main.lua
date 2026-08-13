@@ -216,26 +216,72 @@ for _, name in ipairs(Config.AquaticModels) do
     AQUATIC_MODEL_HASHES[GetHashKey(name)] = true
 end
 
+-- Remet le joueur en Franklin en le protegeant le temps du changement :
+-- gele + invincible pendant le swap pour eviter de reprendre des degats
+-- (mort en boucle) ou de flotter/tomber avant que la collision soit chargee.
+local function RescueFromAquaticModel()
+    local ped = PlayerPedId()
+    local coords = GetEntityCoords(ped)
+    local heading = GetEntityHeading(ped)
+
+    FreezeEntityPosition(ped, true)
+    SetEntityInvincible(ped, true)
+
+    if IsEntityDead(ped) then
+        NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
+        ped = PlayerPedId()
+        FreezeEntityPosition(ped, true)
+        SetEntityInvincible(ped, true)
+    end
+
+    local modelHash = GetHashKey(Config.DefaultModel)
+    RequestModel(modelHash)
+    local timeout = 0
+    while not HasModelLoaded(modelHash) and timeout < 500 do
+        Wait(10)
+        timeout = timeout + 1
+    end
+
+    if HasModelLoaded(modelHash) then
+        SetPlayerModel(PlayerId(), modelHash)
+        SetModelAsNoLongerNeeded(modelHash)
+    end
+
+    local newPed = PlayerPedId()
+    FreezeEntityPosition(newPed, true)
+    SetEntityInvincible(newPed, true)
+    RequestCollisionAtCoord(coords.x, coords.y, coords.z)
+
+    local collisionTimeout = 0
+    while not HasCollisionLoadedAroundEntity(newPed) and collisionTimeout < 100 do
+        Wait(10)
+        collisionTimeout = collisionTimeout + 1
+    end
+
+    SetPedDefaultComponentVariation(newPed)
+    SetEntityHealth(newPed, GetEntityMaxHealth(newPed))
+    PlaceEntityOnGroundProperly(newPed)
+
+    FreezeEntityPosition(newPed, false)
+    SetEntityInvincible(newPed, false)
+
+    TriggerEvent('chat:addMessage', {
+        color = { 255, 122, 0 },
+        args = { '[Skin]', "Cette forme ne survit pas hors de l'eau : remis en Franklin." }
+    })
+end
+
 -- Les peds d'animaux aquatiques meurent en continu des qu'ils ne sont plus
--- dans l'eau. Sans ce garde-fou, un joueur qui en choisit un a la surface
--- reste coince dans une boucle de mort/respawn avec le meme ped casse.
+-- dans l'eau. On les rattrape AVANT la mort (des qu'ils sont hors de l'eau),
+-- avec un filet de securite s'ils meurent quand meme trop vite.
 CreateThread(function()
     while true do
-        Wait(500)
+        Wait(300)
 
         local ped = PlayerPedId()
 
-        if AQUATIC_MODEL_HASHES[GetEntityModel(ped)] and IsEntityDead(ped) then
-            local coords = GetEntityCoords(ped)
-            local heading = GetEntityHeading(ped)
-
-            NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
-            ApplyModel(Config.DefaultModel)
-
-            TriggerEvent('chat:addMessage', {
-                color = { 255, 122, 0 },
-                args = { '[Skin]', "Cette forme ne survit pas hors de l'eau : remis en Franklin." }
-            })
+        if AQUATIC_MODEL_HASHES[GetEntityModel(ped)] and (IsEntityDead(ped) or not IsEntityInWater(ped)) then
+            RescueFromAquaticModel()
         end
     end
 end)
