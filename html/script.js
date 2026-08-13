@@ -1,4 +1,5 @@
 const FAVORITES_KEY = 'character_menu_favorites';
+const SAVED_OUTFITS_KEY = 'character_menu_saved_outfits';
 const ALL_CATEGORY_ID = 'all';
 
 const ALL_CATEGORY = {
@@ -11,8 +12,10 @@ const SIDEBAR_CATEGORIES = [ALL_CATEGORY, ...PED_CATEGORIES];
 
 let currentCategoryId = ALL_CATEGORY_ID;
 let favoritesMode = false;
+let favoritesFilter = 'all';
 let applying = false;
 let favorites = loadFavorites();
+let savedOutfits = loadSavedOutfits();
 
 const app = document.getElementById('app');
 const gallery = document.getElementById('gallery');
@@ -22,8 +25,14 @@ const resultCount = document.getElementById('resultCount');
 const searchInput = document.getElementById('search');
 const closeBtn = document.getElementById('closeBtn');
 const resetBtn = document.getElementById('resetBtn');
+const saveBtn = document.getElementById('saveBtn');
 const favoritesBtn = document.getElementById('favoritesBtn');
+const favFilterRow = document.getElementById('favFilterRow');
 const toast = document.getElementById('toast');
+const saveModal = document.getElementById('saveModal');
+const saveNameInput = document.getElementById('saveNameInput');
+const saveCancelBtn = document.getElementById('saveCancelBtn');
+const saveConfirmBtn = document.getElementById('saveConfirmBtn');
 
 let toastTimer = null;
 
@@ -37,6 +46,18 @@ function loadFavorites() {
 
 function saveFavorites() {
   localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+}
+
+function loadSavedOutfits() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_OUTFITS_KEY) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function persistSavedOutfits() {
+  localStorage.setItem(SAVED_OUTFITS_KEY, JSON.stringify(savedOutfits));
 }
 
 function postNui(name, data) {
@@ -75,6 +96,7 @@ function renderCategoryList() {
       favoritesMode = false;
       searchInput.value = '';
       favoritesBtn.classList.remove('active');
+      favFilterRow.classList.add('hidden');
       renderCategoryList();
       renderGallery();
     });
@@ -82,30 +104,41 @@ function renderCategoryList() {
   });
 }
 
+function getFavoritesItems() {
+  const starred = [...favorites].map(model => ({ type: 'model', model }));
+  const saved = savedOutfits.map(outfit => ({ type: 'saved', outfit }));
+
+  if (favoritesFilter === 'saved') return saved;
+  return [...starred, ...saved];
+}
+
 function renderGallery() {
   const filter = searchInput.value.trim().toLowerCase();
-  let peds;
+  let items;
   let title;
 
   if (favoritesMode) {
-    peds = [...favorites];
-    title = 'Favoris';
+    items = getFavoritesItems();
+    title = favoritesFilter === 'saved' ? 'Sauvegardes' : 'Favoris';
   } else {
     const category = getCategory(currentCategoryId);
-    peds = category.peds;
+    items = category.peds.map(model => ({ type: 'model', model }));
     title = category.label;
   }
 
   if (filter) {
-    peds = peds.filter(p => p.toLowerCase().includes(filter));
+    items = items.filter(item => {
+      const label = item.type === 'saved' ? item.outfit.name : item.model;
+      return label.toLowerCase().includes(filter);
+    });
   }
 
   categoryTitle.textContent = title;
-  resultCount.textContent = `${peds.length} personnage${peds.length > 1 ? 's' : ''}`;
+  resultCount.textContent = `${items.length} personnage${items.length > 1 ? 's' : ''}`;
 
   gallery.innerHTML = '';
 
-  if (peds.length === 0) {
+  if (items.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'empty-state';
     empty.textContent = favoritesMode ? 'Aucun favori pour le moment.' : 'Aucun résultat.';
@@ -115,52 +148,92 @@ function renderGallery() {
 
   const frag = document.createDocumentFragment();
 
-  peds.forEach(model => {
-    const card = document.createElement('div');
-    card.className = 'ped-card';
-    card.dataset.model = model;
-
-    const imgWrap = document.createElement('div');
-    imgWrap.className = 'ped-image';
-
-    const img = document.createElement('img');
-    img.src = PED_IMAGE_BASE + model + '.webp';
-    img.alt = model;
-    img.loading = 'lazy';
-    img.draggable = false;
-    img.addEventListener('error', () => {
-      imgWrap.innerHTML = '<span class="fallback">👤</span>';
-    });
-
-    imgWrap.appendChild(img);
-
-    const star = document.createElement('div');
-    star.className = 'fav-star' + (favorites.has(model) ? ' active' : '');
-    star.textContent = favorites.has(model) ? '★' : '☆';
-    star.title = 'Ajouter/retirer des favoris';
-    star.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleFavorite(model, star, card);
-    });
-
-    const name = document.createElement('div');
-    name.className = 'ped-name';
-    name.textContent = model;
-
-    card.appendChild(imgWrap);
-    card.appendChild(star);
-    card.appendChild(name);
-
-    card.addEventListener('click', () => selectPed(card, model));
-
-    frag.appendChild(card);
+  items.forEach(item => {
+    frag.appendChild(item.type === 'saved' ? createSavedCard(item.outfit) : createModelCard(item.model));
   });
 
   gallery.appendChild(frag);
   gallery.scrollTop = 0;
 }
 
-function toggleFavorite(model, star, card) {
+function createModelCard(model) {
+  const card = document.createElement('div');
+  card.className = 'ped-card';
+  card.dataset.model = model;
+
+  const imgWrap = document.createElement('div');
+  imgWrap.className = 'ped-image';
+
+  const img = document.createElement('img');
+  img.src = PED_IMAGE_BASE + model + '.webp';
+  img.alt = model;
+  img.loading = 'lazy';
+  img.draggable = false;
+  img.addEventListener('error', () => {
+    imgWrap.innerHTML = '<span class="fallback">👤</span>';
+  });
+
+  imgWrap.appendChild(img);
+
+  const star = document.createElement('div');
+  star.className = 'fav-star' + (favorites.has(model) ? ' active' : '');
+  star.textContent = favorites.has(model) ? '★' : '☆';
+  star.title = 'Ajouter/retirer des favoris';
+  star.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleFavorite(model, star);
+  });
+
+  const name = document.createElement('div');
+  name.className = 'ped-name';
+  name.textContent = model;
+
+  card.appendChild(imgWrap);
+  card.appendChild(star);
+  card.appendChild(name);
+
+  card.addEventListener('click', () => selectPed(card, model));
+
+  return card;
+}
+
+function createSavedCard(outfit) {
+  const card = document.createElement('div');
+  card.className = 'ped-card saved-card';
+
+  const imgWrap = document.createElement('div');
+  imgWrap.className = 'ped-image';
+  imgWrap.innerHTML = '<span class="placeholder-icon">🧍</span>';
+
+  const saveBadge = document.createElement('div');
+  saveBadge.className = 'save-badge';
+  saveBadge.title = 'Tenue sauvegardée';
+  saveBadge.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="M8 9l4 4 4-4"/><rect x="4" y="16" width="16" height="4" rx="1"/></svg>';
+
+  const deleteBadge = document.createElement('div');
+  deleteBadge.className = 'delete-badge';
+  deleteBadge.title = 'Supprimer cette tenue';
+  deleteBadge.textContent = '✕';
+  deleteBadge.addEventListener('click', (e) => {
+    e.stopPropagation();
+    deleteSavedOutfit(outfit.id);
+  });
+
+  const name = document.createElement('div');
+  name.className = 'ped-name';
+  name.textContent = outfit.name;
+
+  card.appendChild(imgWrap);
+  card.appendChild(saveBadge);
+  card.appendChild(deleteBadge);
+  card.appendChild(name);
+
+  card.addEventListener('click', () => applySavedOutfit(card, outfit));
+
+  return card;
+}
+
+function toggleFavorite(model, star) {
   if (favorites.has(model)) {
     favorites.delete(model);
   } else {
@@ -175,6 +248,12 @@ function toggleFavorite(model, star, card) {
 
   star.classList.toggle('active');
   star.textContent = favorites.has(model) ? '★' : '☆';
+}
+
+function deleteSavedOutfit(id) {
+  savedOutfits = savedOutfits.filter(o => o.id !== id);
+  persistSavedOutfits();
+  renderGallery();
 }
 
 async function selectPed(card, model) {
@@ -196,6 +275,25 @@ async function selectPed(card, model) {
   }
 }
 
+async function applySavedOutfit(card, outfit) {
+  if (applying) return;
+  applying = true;
+  card.classList.add('applying');
+
+  const res = await postNui('applySaved', { snapshot: outfit.snapshot });
+
+  card.classList.remove('applying');
+  applying = false;
+
+  if (res && res.ok) {
+    closeMenu();
+  } else {
+    card.classList.add('flash-fail');
+    setTimeout(() => card.classList.remove('flash-fail'), 500);
+    showToast("Impossible d'appliquer cette tenue.");
+  }
+}
+
 async function resetToDefault() {
   if (applying) return;
   applying = true;
@@ -209,6 +307,48 @@ async function resetToDefault() {
   showToast(res && res.ok ? 'Personnage réinitialisé (Franklin).' : 'Échec de la réinitialisation.');
 }
 
+function openSaveModal() {
+  saveNameInput.value = '';
+  saveModal.classList.remove('hidden');
+  saveNameInput.focus();
+}
+
+function closeSaveModal() {
+  saveModal.classList.add('hidden');
+}
+
+async function confirmSaveOutfit() {
+  const name = saveNameInput.value.trim();
+  if (!name) {
+    saveNameInput.focus();
+    return;
+  }
+
+  saveConfirmBtn.disabled = true;
+  const snapshot = await postNui('captureOutfit');
+  saveConfirmBtn.disabled = false;
+
+  if (!snapshot || !snapshot.model) {
+    showToast("Impossible de capturer la tenue actuelle.");
+    return;
+  }
+
+  savedOutfits.push({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    name,
+    snapshot,
+    createdAt: Date.now()
+  });
+  persistSavedOutfits();
+
+  closeSaveModal();
+  showToast(`Tenue « ${name} » enregistrée dans les favoris.`);
+
+  if (favoritesMode) {
+    renderGallery();
+  }
+}
+
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str;
@@ -218,18 +358,43 @@ function escapeHtml(str) {
 searchInput.addEventListener('input', () => renderGallery());
 closeBtn.addEventListener('click', () => postNui('close'));
 resetBtn.addEventListener('click', resetToDefault);
+saveBtn.addEventListener('click', openSaveModal);
+saveCancelBtn.addEventListener('click', closeSaveModal);
+saveConfirmBtn.addEventListener('click', confirmSaveOutfit);
+
+saveNameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    confirmSaveOutfit();
+  }
+});
 
 favoritesBtn.addEventListener('click', () => {
   favoritesMode = !favoritesMode;
+  favoritesFilter = 'all';
   favoritesBtn.classList.toggle('active', favoritesMode);
+  favFilterRow.classList.toggle('hidden', !favoritesMode);
+  [...favFilterRow.querySelectorAll('.fav-filter-btn')].forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
   searchInput.value = '';
   renderCategoryList();
   renderGallery();
 });
 
+[...favFilterRow.querySelectorAll('.fav-filter-btn')].forEach(btn => {
+  btn.addEventListener('click', () => {
+    favoritesFilter = btn.dataset.filter;
+    [...favFilterRow.querySelectorAll('.fav-filter-btn')].forEach(b => b.classList.toggle('active', b === btn));
+    renderGallery();
+  });
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    postNui('close');
+    if (!saveModal.classList.contains('hidden')) {
+      closeSaveModal();
+    } else {
+      postNui('close');
+    }
   }
 });
 
@@ -240,7 +405,10 @@ window.addEventListener('message', (event) => {
     app.classList.remove('hidden');
     currentCategoryId = ALL_CATEGORY_ID;
     favoritesMode = false;
+    favoritesFilter = 'all';
     favoritesBtn.classList.remove('active');
+    favFilterRow.classList.add('hidden');
+    closeSaveModal();
     searchInput.value = '';
     renderCategoryList();
     renderGallery();

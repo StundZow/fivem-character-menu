@@ -23,6 +23,7 @@ Parce que personne ne connaît `a_m_y_vinewood_02` par cœur, et qu'il faut aujo
 - 🖼️ **Une grande image par personnage** — les noms techniques restent affichés en petit et en gris, juste pour s'y retrouver
 - 🗂️ **15 catégories** classées sur la droite (Hommes, Femmes, Animaux, Police, Militaires, Multijoueur, Gangs, Métiers, Histoire, Cinématiques...), plus une catégorie **Tout** par défaut
 - ⭐ **Favoris** — une étoile sur chaque personnage pour le retrouver instantanément, sans re-fouiller les catégories
+- ⬇️ **Sauvegarder sa tenue actuelle** — ped de la galerie ou tenue MP entièrement personnalisée (vêtements, accessoires...), avec un nom au choix ; elle atterrit dans les favoris, reconnaissable à sa petite icône de sauvegarde, avec un sous-filtre **Sauvegardes** pour ne voir qu'elles
 - 🔍 **Recherche** par nom technique, dans la catégorie ou les favoris affichés
 - ↺ **Réinitialisation en un clic** vers Franklin (`player_one`), le skin de base
 - ⌨️ Touche rapide **F6** pour ouvrir le menu (en plus de `/skin` dans le chat et `skin` en console F8), remappable en jeu
@@ -47,8 +48,9 @@ Parce que personne ne connaît `a_m_y_vinewood_02` par cœur, et qu'il faut aujo
 - En jeu, ouvrir la console (F8) et taper `skin`, taper `/skin` dans le chat, **ou** appuyer sur `F6`.
 - Cliquer sur une image applique immédiatement ce personnage et referme le menu.
 - La liste à droite filtre la galerie par catégorie ; l'étoile en haut à gauche de la recherche affiche uniquement tes favoris.
-- Le bouton **Réinitialiser (Franklin)** en bas remet le personnage de base.
-- `ESC` ou le bouton ✕ ferme le menu.
+- Le bouton **Sauvegarder ma tenue** (en bas à droite) capture ton apparence actuelle — ped de la galerie ou tenue MP personnalisée — et te demande un nom avant de l'ajouter à tes favoris. Dans les favoris, ces tenues portent une petite icône de sauvegarde en haut à gauche de leur vignette (une croix ✕ en haut à droite permet de les supprimer), et le filtre **Sauvegardes** permet de n'afficher qu'elles.
+- Le bouton **Réinitialiser (Franklin)** (en bas à gauche) remet le personnage de base.
+- `ESC` ferme la fenêtre active (la modale de sauvegarde si elle est ouverte, sinon le menu) ; le bouton ✕ ferme toujours le menu.
 
 ## Configuration (`config.lua`)
 
@@ -75,7 +77,8 @@ add_principal identifier.license:VOTRE_LICENSE group.admin
 - La liste des personnages (`html/peds.js`) reprend tous les peds officiels du jeu listés sur la [documentation FiveM](https://docs.fivem.net/docs/game-references/ped-models/), classés par catégorie, plus deux catégories **Police** et **Militaires** compilées à partir des tenues correspondantes.
 - Les images de la galerie sont chargées depuis le CDN officiel de la documentation FiveM (`docs-backend.fivem.net`) : le poste du joueur doit donc avoir accès à Internet pour que les images s'affichent (le nom du personnage reste visible même si l'image ne charge pas).
 - Le changement de personnage se fait côté client (`RequestModel` + `SetPlayerModel` + `SetPedDefaultComponentVariation`), sans sauvegarde serveur : le personnage revient à son défaut habituel après reconnexion.
-- Les favoris sont stockés dans le `localStorage` du navigateur NUI, propre à chaque joueur sur sa machine.
+- **Sauvegarder ma tenue** capture un instantané complet de l'apparence (modèle + les 12 composants de vêtements + les props comme chapeaux/lunettes/montres) via les natives `GetPedDrawableVariation`/`GetPedTextureVariation`/`GetPedPropIndex`. Ça fonctionne donc aussi bien pour un ped de la galerie que pour une tenue MP entièrement personnalisée par un autre script (boutique de vêtements, création de personnage...).
+- Les favoris et les tenues sauvegardées sont stockés dans le `localStorage` du navigateur NUI : **propre à chaque joueur, sur sa propre machine**. Rien n'est envoyé ni conservé côté serveur — si le joueur change de PC ou vide son cache FiveM, il les perd.
 
 ## Licence
 

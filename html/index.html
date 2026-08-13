@@ -20,6 +20,11 @@
         <span id="resultCount" class="result-count"></span>
       </div>
 
+      <div id="favFilterRow" class="fav-filter-row hidden">
+        <button class="fav-filter-btn active" data-filter="all">Tout</button>
+        <button class="fav-filter-btn" data-filter="saved">💾 Sauvegardes</button>
+      </div>
+
       <div class="body">
         <div class="gallery-wrap">
           <div id="gallery" class="gallery"></div>
@@ -35,6 +40,22 @@
           <span class="reset-icon">↺</span>
           Réinitialiser (Franklin)
         </button>
+        <button id="saveBtn" class="save-btn">
+          <svg class="save-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="M8 9l4 4 4-4"/><rect x="4" y="16" width="16" height="4" rx="1"/></svg>
+          Sauvegarder ma tenue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="saveModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h2>Sauvegarder cette tenue</h2>
+      <p class="modal-hint">Donne-lui un nom pour la retrouver dans tes favoris.</p>
+      <input id="saveNameInput" type="text" placeholder="Ex : Tenue de soirée" autocomplete="off" maxlength="40">
+      <div class="modal-actions">
+        <button id="saveCancelBtn" class="modal-btn modal-btn-cancel">Annuler</button>
+        <button id="saveConfirmBtn" class="modal-btn modal-btn-confirm">Enregistrer</button>
       </div>
     </div>
   </div>
