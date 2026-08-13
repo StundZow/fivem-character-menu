@@ -23,7 +23,7 @@ Parce que personne ne connaît `a_m_y_vinewood_02` par cœur, et qu'il faut aujo
 - 🖼️ **Une grande image par personnage** — les noms techniques restent affichés en petit et en gris, juste pour s'y retrouver
 - 🗂️ **15 catégories** classées sur la droite (Hommes, Femmes, Animaux, Police, Militaires, Multijoueur, Gangs, Métiers, Histoire, Cinématiques...), plus une catégorie **Tout** par défaut
 - ⭐ **Favoris** — une étoile sur chaque personnage pour le retrouver instantanément, sans re-fouiller les catégories
-- ⬇️ **Sauvegarder sa tenue actuelle** — ped de la galerie ou tenue MP entièrement personnalisée (vêtements, accessoires...), avec un nom au choix ; elle atterrit dans les favoris, reconnaissable à sa petite icône de sauvegarde, avec un sous-filtre **Sauvegardes** pour ne voir qu'elles
+- ⬇️ **Sauvegarder sa tenue actuelle** — ped de la galerie ou tenue MP entièrement personnalisée (vêtements, accessoires, couleur de cheveux/yeux...), avec un nom au choix ; elle atterrit dans les favoris, reconnaissable à sa petite icône de sauvegarde, avec un sous-filtre **Sauvegardes** pour ne voir qu'elles. Un clic sur l'icône à côté du nom ouvre une galerie de 35 emojis pour personnaliser sa vignette (pas d'image réelle du personnage, pour ne pas saturer le stockage local)
 - 🔍 **Recherche** par nom technique, dans la catégorie ou les favoris affichés
 - ↺ **Réinitialisation en un clic** vers Franklin (`player_one`), le skin de base
 - ⌨️ Touche rapide **F6** pour ouvrir le menu (en plus de `/skin` dans le chat et `skin` en console F8), remappable en jeu

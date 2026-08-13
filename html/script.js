@@ -1,6 +1,15 @@
 const FAVORITES_KEY = 'character_menu_favorites';
 const SAVED_OUTFITS_KEY = 'character_menu_saved_outfits';
 const ALL_CATEGORY_ID = 'all';
+const DEFAULT_OUTFIT_ICON = '🧍';
+
+const OUTFIT_ICONS = [
+  '🧍', '🕴️', '🤵', '👮', '💂', '🕵️', '🥷',
+  '🦹', '🦸', '🤠', '🧑‍🚀', '🧑‍🌾', '🧑‍🍳', '🧑‍🔧',
+  '🧑‍🎤', '🧑‍🎨', '🎭', '🤡', '💀', '👻', '🧟',
+  '🧛', '👽', '🤖', '🐻', '🐺', '👑', '🎩',
+  '🧢', '🕶️', '👔', '👗', '🥋', '🎖️', '💍'
+];
 
 const ALL_CATEGORY = {
   id: ALL_CATEGORY_ID,
@@ -33,8 +42,12 @@ const saveModal = document.getElementById('saveModal');
 const saveNameInput = document.getElementById('saveNameInput');
 const saveCancelBtn = document.getElementById('saveCancelBtn');
 const saveConfirmBtn = document.getElementById('saveConfirmBtn');
+const iconPickerModal = document.getElementById('iconPickerModal');
+const iconGrid = document.getElementById('iconGrid');
+const iconPickerCloseBtn = document.getElementById('iconPickerCloseBtn');
 
 let toastTimer = null;
+let iconPickerTargetId = null;
 
 function loadFavorites() {
   try {
@@ -198,12 +211,14 @@ function createModelCard(model) {
 }
 
 function createSavedCard(outfit) {
+  const icon = outfit.icon || DEFAULT_OUTFIT_ICON;
+
   const card = document.createElement('div');
   card.className = 'ped-card saved-card';
 
   const imgWrap = document.createElement('div');
   imgWrap.className = 'ped-image';
-  imgWrap.innerHTML = '<span class="placeholder-icon">🧍</span>';
+  imgWrap.innerHTML = `<span class="placeholder-icon">${icon}</span>`;
 
   const saveBadge = document.createElement('div');
   saveBadge.className = 'save-badge';
@@ -219,14 +234,29 @@ function createSavedCard(outfit) {
     deleteSavedOutfit(outfit.id);
   });
 
+  const nameRow = document.createElement('div');
+  nameRow.className = 'saved-name-row';
+
+  const iconBtn = document.createElement('button');
+  iconBtn.className = 'icon-picker-btn';
+  iconBtn.textContent = icon;
+  iconBtn.title = "Changer l'icône";
+  iconBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openIconPicker(outfit.id);
+  });
+
   const name = document.createElement('div');
   name.className = 'ped-name';
   name.textContent = outfit.name;
 
+  nameRow.appendChild(iconBtn);
+  nameRow.appendChild(name);
+
   card.appendChild(imgWrap);
   card.appendChild(saveBadge);
   card.appendChild(deleteBadge);
-  card.appendChild(name);
+  card.appendChild(nameRow);
 
   card.addEventListener('click', () => applySavedOutfit(card, outfit));
 
@@ -307,6 +337,37 @@ async function resetToDefault() {
   showToast(res && res.ok ? 'Personnage réinitialisé (Franklin).' : 'Échec de la réinitialisation.');
 }
 
+function openIconPicker(outfitId) {
+  iconPickerTargetId = outfitId;
+  iconPickerModal.classList.remove('hidden');
+}
+
+function closeIconPicker() {
+  iconPickerModal.classList.add('hidden');
+  iconPickerTargetId = null;
+}
+
+function selectOutfitIcon(icon) {
+  const outfit = savedOutfits.find(o => o.id === iconPickerTargetId);
+  if (outfit) {
+    outfit.icon = icon;
+    persistSavedOutfits();
+    renderGallery();
+  }
+  closeIconPicker();
+}
+
+function buildIconGrid() {
+  iconGrid.innerHTML = '';
+  OUTFIT_ICONS.forEach(icon => {
+    const btn = document.createElement('button');
+    btn.className = 'icon-option';
+    btn.textContent = icon;
+    btn.addEventListener('click', () => selectOutfitIcon(icon));
+    iconGrid.appendChild(btn);
+  });
+}
+
 function openSaveModal() {
   saveNameInput.value = '';
   saveModal.classList.remove('hidden');
@@ -336,6 +397,7 @@ async function confirmSaveOutfit() {
   savedOutfits.push({
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     name,
+    icon: DEFAULT_OUTFIT_ICON,
     snapshot,
     createdAt: Date.now()
   });
@@ -361,6 +423,8 @@ resetBtn.addEventListener('click', resetToDefault);
 saveBtn.addEventListener('click', openSaveModal);
 saveCancelBtn.addEventListener('click', closeSaveModal);
 saveConfirmBtn.addEventListener('click', confirmSaveOutfit);
+iconPickerCloseBtn.addEventListener('click', closeIconPicker);
+buildIconGrid();
 
 saveNameInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
@@ -390,7 +454,9 @@ favoritesBtn.addEventListener('click', () => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!saveModal.classList.contains('hidden')) {
+    if (!iconPickerModal.classList.contains('hidden')) {
+      closeIconPicker();
+    } else if (!saveModal.classList.contains('hidden')) {
       closeSaveModal();
     } else {
       postNui('close');
@@ -409,6 +475,7 @@ window.addEventListener('message', (event) => {
     favoritesBtn.classList.remove('active');
     favFilterRow.classList.add('hidden');
     closeSaveModal();
+    closeIconPicker();
     searchInput.value = '';
     renderCategoryList();
     renderGallery();
