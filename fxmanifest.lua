@@ -4,7 +4,7 @@ lua54 'yes'
 
 author 'Custom'
 description 'Menu de selection de personnage (galerie de peds) avec reinitialisation vers Franklin'
-version '1.0.0'
+version '1.1.0'
 
 shared_scripts {
     'config.lua'
