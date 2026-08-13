@@ -211,6 +211,35 @@ local function ApplyModel(modelName)
     return true
 end
 
+local AQUATIC_MODEL_HASHES = {}
+for _, name in ipairs(Config.AquaticModels) do
+    AQUATIC_MODEL_HASHES[GetHashKey(name)] = true
+end
+
+-- Les peds d'animaux aquatiques meurent en continu des qu'ils ne sont plus
+-- dans l'eau. Sans ce garde-fou, un joueur qui en choisit un a la surface
+-- reste coince dans une boucle de mort/respawn avec le meme ped casse.
+CreateThread(function()
+    while true do
+        Wait(500)
+
+        local ped = PlayerPedId()
+
+        if AQUATIC_MODEL_HASHES[GetEntityModel(ped)] and IsEntityDead(ped) then
+            local coords = GetEntityCoords(ped)
+            local heading = GetEntityHeading(ped)
+
+            NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
+            ApplyModel(Config.DefaultModel)
+
+            TriggerEvent('chat:addMessage', {
+                color = { 255, 122, 0 },
+                args = { '[Skin]', "Cette forme ne survit pas hors de l'eau : remis en Franklin." }
+            })
+        end
+    end
+end)
+
 local function OpenMenu()
     if menuOpen then return end
     menuOpen = true
