@@ -10,7 +10,12 @@ Une galerie visuelle pour changer de personnage sur ton serveur **FiveM** — un
 
 </div>
 
-## Nouveautés (v1.1.0)
+## Nouveautés (v1.1.1)
+
+- 🐟 Correction : un ped animal aquatique (dauphin, requin, raie...) choisi hors de l'eau mourait en boucle ; il est maintenant automatiquement remis en Franklin avant même de mourir
+- 🚫 Retrait du ped `a_m_m_acult_01` de la galerie (nudité)
+
+### v1.1.0
 
 - ⬇️ Sauvegarde de tenue (ped ou personnage MP entièrement personnalisé) avec un nom au choix
 - 🎨 Icône personnalisable (35 emojis) pour chaque tenue sauvegardée
@@ -68,6 +73,7 @@ Parce que personne ne connaît `a_m_y_vinewood_02` par cœur, et qu'il faut aujo
 | `Config.MenuKey` | Touche par défaut pour ouvrir le menu (`F6`, remappable en jeu) |
 | `Config.AcePermission` | Permission ACE requise pour ouvrir le menu (`false` = tout le monde autorisé) |
 | `Config.DefaultModel` | Ped réappliqué par le bouton "Réinitialiser" (`player_one` = Franklin) |
+| `Config.AquaticModels` | Liste des peds d'animaux aquatiques à ramener automatiquement sur `Config.DefaultModel` s'ils se retrouvent hors de l'eau (sinon ils meurent en boucle) |
 
 Exemple pour restreindre le menu aux admins :
 
